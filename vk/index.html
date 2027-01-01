@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <script>
+    if (!location.pathname.endsWith("/") && !/\.[a-z0-9]+$/i.test(location.pathname)) {
+      location.replace(location.pathname + "/" + location.search + location.hash);
+    }
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffb07a" />
+  <title>Крысавто</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23211c18'/%3E%3Ccircle cx='16' cy='17' r='9' fill='%23c4a07a'/%3E%3Cpath d='M7 12h18l-2 4H9z' fill='%23c4493a'/%3E%3Ccircle cx='20' cy='16' r='2' fill='%23161310'/%3E%3C/svg%3E" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <link rel="stylesheet" href="css/game.css?v=20270101c" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js?v=20270101c" } }</script>
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <div class="portrait" id="portrait"></div>
+      <div class="who">
+        <div class="who-row">
+          <h1>Крысавто</h1>
+          <button class="balance" id="balance" type="button" data-act="cash" title="Касса">
+            <i class="coin" aria-hidden="true"></i>
+            <b id="balance-value">0 ₽</b>
+          </button>
+        </div>
+        <div class="sub">Один глаз. Свой гараж. Сеть сервисов.</div>
+        <div class="stats" id="stats"></div>
+      </div>
+    </header>
+    <div class="comment" id="comment"></div>
+    <div class="coach" id="coach" hidden><i></i></div>
+    <div class="event" id="event" hidden></div>
+    <div class="toolbar">
+      <button class="mini menu-btn" data-act="menu" type="button">Меню</button>
+      <button class="mini speed" data-speed="0">Пауза</button>
+      <button class="mini speed" data-speed="1">1×</button>
+      <button class="mini cash-btn" data-act="cash" id="cash-btn" type="button" hidden>Касса</button>
+      <button class="mini" data-act="shop" id="shop-btn" type="button" hidden>Магазин</button>
+      <button class="mini" data-act="hire" id="hire-btn" type="button" hidden>Найм</button>
+      <button class="mini" data-act="friends" id="friends-btn" type="button" hidden>Друзья</button>
+      <button class="mini" data-act="world" id="world-btn" type="button" hidden>Мир</button>
+      <button class="mini" data-act="ad" id="ads-btn" type="button" hidden>Реклама</button>
+      <div class="grow" id="clock"></div>
+    </div>
+    <main id="view">
+      <div id="scene"></div>
+    </main>
+    <div id="overlay" hidden>
+      <div class="overlay-bar">
+        <b id="overlay-title">Меню</b>
+        <button class="mini" data-act="close-overlay" type="button">Закрыть</button>
+      </div>
+      <div id="overlay-body"></div>
+      <div id="store-checkout" hidden></div>
+    </div>
+    <div id="stock" hidden></div>
+    <div id="fine-deal" hidden></div>
+    <div id="deliveries" hidden></div>
+    <div id="buildbar"></div>
+    <nav class="nav" id="nav"></nav>
+    <div id="exit-screen" hidden>
+      <div class="exit-card">
+        <h2>Игра сохранена</h2>
+        <p>Прогресс записан. Можно закрыть вкладку или вернуться в игру.</p>
+        <button class="btn primary" data-act="resume-game" type="button">Вернуться в игру</button>
+      </div>
+    </div>
+    <div class="toast" id="toast" hidden></div>
+    <div class="modal" id="modal" hidden></div>
+    <div id="ad-stub" hidden>
+      <div class="ad-box">
+        <p>Реклама</p>
+        <p class="muted" data-ad-status>Идёт рекламная пауза</p>
+        <p class="muted">Заглушка на несколько секунд. Настоящая сеть сюда ещё не подключена.</p>
+        <p>Осталось: <b data-ad-timer>5</b></p>
+        <button class="btn primary" data-ad-claim type="button" hidden>Получить награду</button>
+        <button class="btn" data-ad-cancel type="button">Закрыть</button>
+      </div>
+    </div>
+  </div>
+    <script src="./vendor/vk-bridge.min.js"></script>
+  <script>window.RAT_PLATFORM="vk";</script>
+  <script type="module" src="js/main.js?v=20270101c"></script>
+</body>
+</html>

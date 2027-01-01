@@ -1,0 +1,4 @@
+3D-модели в этой папке — наборы Kenney (Car Kit, Mini Characters, Furniture Kit, Factory Kit, Mini Market, Nature Kit, City Kit Roads, City Kit Suburban).
+
+Лицензия: Creative Commons CC0 1.0. Автор: Kenney (kenney.nl).
+Копии взяты из открытого зеркала Hidencod/tge-assets, сами модели принадлежат Kenney.

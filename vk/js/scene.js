@@ -1,18 +1,18 @@
 /** Изометрический автосервис: маршруты, камера, интерьер и двор. */
 
 import * as THREE from "three";
-import { DISTRICT_LOOK, JOBS } from "./catalog.js?v=20270101c";
-import { jobIcon } from "./icons.js?v=20270101c";
-import { formatDuration, freeStock, inventorySlots, partsNeed, storageOf } from "./economy.js?v=20270101c";
-import { activeSkin } from "./skins.js?v=20270101c";
-import { carKeyFor, carModel, hashSeed, loadModels, modelsReady, prop, tintCar } from "./models.js?v=20270101c";
-import { currentShop, setJobOnBay, staffMood } from "./sim.js?v=20270101c";
-import { featureOpen } from "./learn.js?v=20270101c";
-import { UPGRADE_TRACKS, garageStage, restSlots, upgradeLevel } from "./upgrades.js?v=20270101c";
-import { createFloorNav, PERSON_RADIUS } from "./nav.js?v=20270101c";
-import { DRIVE_Z, IN_LANE_Z, OUT_LANE_Z, PARK_GAP, ROAD_Z, STALL_DEPTH, parkCapacity, parkOrder, parkPad, parkSlots } from "./lot.js?v=20270101c";
-import { t } from "./i18n.js?v=20270101c";
-import { holidayActive } from "./holiday.js?v=20270101c";
+import { DISTRICT_LOOK, JOBS } from "./catalog.js?v=20270101d";
+import { jobIcon } from "./icons.js?v=20270101d";
+import { formatDuration, freeStock, inventorySlots, partsNeed, storageOf } from "./economy.js?v=20270101d";
+import { activeSkin } from "./skins.js?v=20270101d";
+import { carKeyFor, carModel, hashSeed, loadModels, modelsReady, prop, tintCar } from "./models.js?v=20270101d";
+import { currentShop, setJobOnBay, staffMood } from "./sim.js?v=20270101d";
+import { featureOpen } from "./learn.js?v=20270101d";
+import { UPGRADE_TRACKS, garageStage, restSlots, upgradeLevel } from "./upgrades.js?v=20270101d";
+import { createFloorNav, PERSON_RADIUS } from "./nav.js?v=20270101d";
+import { DRIVE_Z, IN_LANE_Z, OUT_LANE_Z, PARK_GAP, ROAD_Z, STALL_DEPTH, parkCapacity, parkOrder, parkPad, parkSlots } from "./lot.js?v=20270101d";
+import { t } from "./i18n.js?v=20270101d";
+import { holidayActive } from "./holiday.js?v=20270101d";
 
 const FURN = 2.7;
 const CHAR = 2.15;

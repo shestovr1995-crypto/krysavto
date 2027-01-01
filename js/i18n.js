@@ -1,7 +1,7 @@
 /** Язык интерфейса. Сайт и VK остаются на русском. Яндекс берёт язык из SDK. */
 
-import { EN as BASE } from "./i18n-en.js?v=20270101e";
-import { EN_MORE } from "./i18n-en-more.js?v=20270101e";
+import { EN as BASE } from "./i18n-en.js?v=20270101f";
+import { EN_MORE } from "./i18n-en-more.js?v=20270101f";
 
 const EN = { ...BASE, ...EN_MORE };
 

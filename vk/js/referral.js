@@ -1,7 +1,7 @@
 /** Клиент реферальной программы. Награду пригласившему выдаёт только после ответа сервера. */
 
-import { REFERRAL } from "./catalog.js?v=20270101e";
-import { noteCash } from "./sim.js?v=20270101e";
+import { REFERRAL } from "./catalog.js?v=20270101f";
+import { noteCash } from "./sim.js?v=20270101f";
 
 const listeners = new Set();
 const PLAYER_KEY = "rat-garage-player";
@@ -91,8 +91,15 @@ function playerBody(state, extra = {}) {
   };
 }
 
+export function referralApiEnabled(hostname = typeof location !== "undefined" ? location.hostname : "") {
+  if (typeof window !== "undefined" && window.RAT_REFERRAL_OFF) return false;
+  if (typeof window !== "undefined" && window.RAT_REFERRAL_API) return true;
+  const host = String(hostname || "").trim().toLowerCase();
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]";
+}
+
 async function api(body) {
-  if (typeof window !== "undefined" && window.RAT_REFERRAL_OFF) {
+  if (!referralApiEnabled()) {
     throw new Error("Учёт приглашений сейчас недоступен. Награда пригласившему не выдаётся без подтверждения сервера.");
   }
   const key = playerKey();

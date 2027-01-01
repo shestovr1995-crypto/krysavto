@@ -1,6 +1,6 @@
 /** Улучшения гаража: 100 уровней, цена, срок и вехи. */
 
-import { UPGRADE_MAX } from "./catalog.js?v=20270101e";
+import { UPGRADE_MAX } from "./catalog.js?v=20270101f";
 
 export const UPGRADE_TRACKS = {
   storage: { id: "storage", name: "Стеллаж", hint: "Место на складе и хранение деталей", base: 620, growth: 1.078 },

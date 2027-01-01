@@ -1,6 +1,6 @@
 /** Состояние партии и все игровые действия. Без DOM. */
 
-import { HOLIDAY_CAT_LINES, HOLIDAY_GIFT, holidayActive, holidaySeason } from "./holiday.js?v=20270101e";
+import { HOLIDAY_CAT_LINES, HOLIDAY_GIFT, holidayActive, holidaySeason } from "./holiday.js?v=20270101f";
 import {
   AD_CAMPAIGNS,
   AD_RENT_COOLDOWN_SEC,
@@ -34,22 +34,24 @@ import {
   SPECIALTIES,
   STAFF_NAMES,
   STAFF_NOTES,
-  STAFF_SURNAMES,
+  STAFF_SURNAME_PAIRS,
+  genderedStaffName,
+  staffNameIsFemale,
   SUPPLIERS,
   TICK_MINUTES,
   TICK_SECONDS,
   UPGRADE_MAX,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101e";
-import { checkout, productById, SUBSCRIPTION } from "./purchases.js?v=20270101e";
-import { migrateLearn, settleDistrictTutorial } from "./learn.js?v=20270101e";
+} from "./catalog.js?v=20270101f";
+import { checkout, productById, SUBSCRIPTION } from "./purchases.js?v=20270101f";
+import { migrateLearn, settleDistrictTutorial } from "./learn.js?v=20270101f";
 import {
   SKINS,
   activeSkin,
   shopSkinBonus,
   skinById,
   skinUnlocked,
-} from "./skins.js?v=20270101e";
+} from "./skins.js?v=20270101f";
 import {
   UPGRADE_IDS,
   baysFromLevel,
@@ -65,7 +67,7 @@ import {
   upgradeCost,
   upgradeLevel,
   upgradeSeconds,
-} from "./upgrades.js?v=20270101e";
+} from "./upgrades.js?v=20270101f";
 import {
   applyDelivery,
   averageRating,
@@ -112,7 +114,7 @@ import {
   validateOrder,
   workSeconds,
   xpToNext,
-} from "./economy.js?v=20270101e";
+} from "./economy.js?v=20270101f";
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -221,6 +223,24 @@ function specialtyName(id) {
   return SPECIALTIES[id]?.name || id;
 }
 
+function staffFullName(state) {
+  const first = pick(state, STAFF_NAMES);
+  const pair = pick(state, STAFF_SURNAME_PAIRS);
+  return `${first} ${staffNameIsFemale(first) ? pair.female : pair.male}`;
+}
+
+function alignStaffNames(state) {
+  for (const candidate of [...(state.candidates || []), ...(state.rushCandidates || [])]) {
+    if (candidate?.name) candidate.name = genderedStaffName(candidate.name);
+  }
+  for (const shop of state.shops || []) {
+    for (const person of shop.staff || []) {
+      if (person?.name && person.role !== "owner") person.name = genderedStaffName(person.name);
+    }
+  }
+  if (state.poach?.name) state.poach.name = genderedStaffName(state.poach.name);
+}
+
 export function makeCandidate(state, roleHint) {
   const tier = rollTier(state, reputationLevel(state.reputation).maxTier);
   const role = roleHint || (state.rng() < 0.22 ? "manager" : "mechanic");
@@ -241,7 +261,7 @@ export function makeCandidate(state, roleHint) {
   if (years > 4) past.push(pick(state, PAST_JOBS.filter((j) => j !== past[0])));
   return {
     id: nid(state),
-    name: pick(state, STAFF_NAMES) + " " + pick(state, STAFF_SURNAMES),
+    name: staffFullName(state),
     age,
     years,
     role,
@@ -1447,6 +1467,32 @@ function cheapestPartPrice(state, partId) {
   return Math.min(...ids.map((id) => partPrice(partId, id, state.shops.length, state.event)));
 }
 
+function rescueStuckGarage(state) {
+  if (!state || state.rescueDay === state.day) return false;
+  let rescued = false;
+  for (const shop of state.shops || []) {
+    if ((shop.jobs || []).length) continue;
+    const needed = new Map();
+    for (const offer of state.offers || []) {
+      if (offer.shopId !== shop.id) continue;
+      for (const [id, qty] of Object.entries(partsNeed(offer.jobId, offer.tierId))) {
+        needed.set(id, Math.max(needed.get(id) || 0, qty));
+      }
+    }
+    if (!needed.size) needed.set("tires", 1);
+    for (const [id, qty] of needed) {
+      if ((shop.inventory[id] || 0) > 0) continue;
+      if ((state.deliveries || []).some((d) => d.shopId === shop.id && (d.items?.[id] || 0) > 0)) continue;
+      if (state.money >= cheapestPartPrice(state, id)) continue;
+      shop.inventory[id] = (shop.inventory[id] || 0) + Math.max(1, qty);
+      rescued = true;
+      log(state, `Рэджи выпросил ${PARTS[id].name.toLowerCase()} ×${Math.max(1, qty)}: в кассе не хватило на заказ`);
+    }
+  }
+  if (rescued) state.rescueDay = state.day;
+  return rescued;
+}
+
 function protectDeliveryDeadlock(state, shop, result) {
   const needed = new Set();
   for (const job of shop.jobs || []) {
@@ -1678,6 +1724,7 @@ export function tick(state, steps = 1, now = Date.now()) {
     state.minute += TICK_MINUTES;
     expireOffers(state, TICK_MINUTES);
     if (state.minute % OFFER_SPAWN_EVERY_MIN === 0) spawnOffers(state, false);
+    rescueStuckGarage(state);
     advanceRealtime(state, now);
     tickFineOffer(state, now, true);
     for (const shop of state.shops) {
@@ -2326,7 +2373,7 @@ function addRentedMaster(state, shop, durationSec, now) {
   const tier = tierOf("legendary");
   const person = {
     id: nid(state),
-    name: pick(state, STAFF_NAMES) + " " + pick(state, STAFF_SURNAMES),
+    name: staffFullName(state),
     role: "mechanic",
     tierId: "legendary",
     specialties: ["engine", "suspension", "tires", "electrics"],
@@ -2695,6 +2742,7 @@ export function deserialize(raw) {
       if (person.role === "owner" || person.name === "Крыс") person.name = "Рэджи";
     }
   }
+  alignStaffNames(state);
   for (const review of state.reviews || []) {
     if (review.worker === "Крыс") review.worker = "Рэджи";
   }

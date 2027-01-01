@@ -345,7 +345,38 @@ export const VEHICLES = [
 export const CARS = VEHICLES.map((v) => v.name);
 
 export const STAFF_NAMES = ["Миша", "Галя", "Толян", "Вера", "Борис", "Нина", "Сёма", "Лида", "Паша", "Оля", "Игорь", "Рита", "Костя", "Жанна"];
-export const STAFF_SURNAMES = ["Котов", "Лебедева", "Сухов", "Ершова", "Пнин", "Грач", "Юдин", "Савина", "Белов", "Тихая"];
+export const STAFF_FEMALE_NAMES = ["Галя", "Вера", "Нина", "Лида", "Оля", "Рита", "Жанна"];
+export const STAFF_SURNAME_PAIRS = [
+  { male: "Котов", female: "Котова" },
+  { male: "Лебедев", female: "Лебедева" },
+  { male: "Сухов", female: "Сухова" },
+  { male: "Ершов", female: "Ершова" },
+  { male: "Пнин", female: "Пнина" },
+  { male: "Грач", female: "Грач" },
+  { male: "Юдин", female: "Юдина" },
+  { male: "Савин", female: "Савина" },
+  { male: "Белов", female: "Белова" },
+  { male: "Тихий", female: "Тихая" },
+];
+export const STAFF_SURNAMES = STAFF_SURNAME_PAIRS.flatMap((pair) => [pair.male, pair.female]);
+
+export function staffNameIsFemale(first) {
+  return STAFF_FEMALE_NAMES.includes(first);
+}
+
+export function genderedSurname(first, surname) {
+  const pair = STAFF_SURNAME_PAIRS.find((item) => item.male === surname || item.female === surname);
+  if (!pair) return surname;
+  return staffNameIsFemale(first) ? pair.female : pair.male;
+}
+
+export function genderedStaffName(name) {
+  const parts = String(name || "").trim().split(/\s+/);
+  if (parts.length < 2) return name;
+  const first = parts[0];
+  const surname = parts.slice(1).join(" ");
+  return `${first} ${genderedSurname(first, surname)}`;
+}
 
 /** Разряды работников: порядок от низшего к высшему. Имена и порядок меняются только здесь. */
 export const WORKER_TIERS = [

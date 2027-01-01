@@ -16,7 +16,7 @@ import {
   SEASON_NAMES,
   SUPPLIERS,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101e";
+} from "./catalog.js?v=20270101f";
 import {
   averageRating,
   canStorePart,
@@ -44,18 +44,18 @@ import {
   stockOf,
   stockTone,
   partsNeed,
-} from "./economy.js?v=20270101e";
-import { jobIcon, partIcon } from "./icons.js?v=20270101e";
-import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101e";
-import { platform } from "./platform.js?v=20270101e";
-import { localizeTree, t, tf } from "./i18n.js?v=20270101e";
-import { holidayActive } from "./holiday.js?v=20270101e";
-import { advanceLearn, currentLearn, featureOpen, learnGoal, noteLearn } from "./learn.js?v=20270101e";
-import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101e";
-import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101e";
-import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101e";
-import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101e";
-import { musicEnabled } from "./music.js?v=20270101e";
+} from "./economy.js?v=20270101f";
+import { jobIcon, partIcon } from "./icons.js?v=20270101f";
+import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101f";
+import { platform } from "./platform.js?v=20270101f";
+import { localizeTree, t, tf } from "./i18n.js?v=20270101f";
+import { holidayActive } from "./holiday.js?v=20270101f";
+import { advanceLearn, currentLearn, featureOpen, learnGoal, noteLearn } from "./learn.js?v=20270101f";
+import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101f";
+import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101f";
+import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101f";
+import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101f";
+import { musicEnabled } from "./music.js?v=20270101f";
 import {
   acceptOffer,
   adRentReady,
@@ -115,9 +115,9 @@ import {
   trainStaff,
   upgradeQuote,
   upgradeStorage,
-} from "./sim.js?v=20270101e";
-import { ratSvg } from "./art.js?v=20270101e";
-import { createScene } from "./scene.js?v=20270101e";
+} from "./sim.js?v=20270101f";
+import { ratSvg } from "./art.js?v=20270101f";
+import { createScene } from "./scene.js?v=20270101f";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -363,7 +363,19 @@ export function createUi(root, handlers) {
 
   function showModal(html) {
     modal.hidden = false;
-    modal.innerHTML = `<div class="sheet">${html}</div>`;
+    const next = `<div class="sheet">${html}</div>`;
+    if (modal.dataset.html !== next) {
+      const prev = modal.querySelector(".sheet");
+      const prevBody = modal.querySelector(".resume-body");
+      const top = prev ? prev.scrollTop : 0;
+      const bodyTop = prevBody ? prevBody.scrollTop : 0;
+      modal.innerHTML = next;
+      modal.dataset.html = next;
+      const sheet = modal.querySelector(".sheet");
+      if (sheet) sheet.scrollTop = top;
+      const body = modal.querySelector(".resume-body");
+      if (body) body.scrollTop = bodyTop;
+    }
     localizeTree(modal);
   }
 
@@ -373,6 +385,34 @@ export function createUi(root, handlers) {
     menuOpen = false;
     modal.hidden = true;
     modal.innerHTML = "";
+    modal.dataset.html = "";
+  }
+
+  function handleBack() {
+    const exit = root.querySelector("#exit-screen");
+    if (exit && !exit.hidden) {
+      root.querySelector("[data-act='resume-game']")?.click();
+      return true;
+    }
+    const ad = root.querySelector("#ad-stub");
+    if (ad && !ad.hidden) {
+      ad.querySelector("[data-ad-cancel]")?.click();
+      return true;
+    }
+    if (!modal.hidden) {
+      if (modal.querySelector("[data-act='intro-skip'], [data-act='intro-next']")) return true;
+      const closer = modal.querySelector("[data-act='close-resume'], [data-act='menu-continue'], [data-act='cancel-new'], [data-act='ad-later'], [data-act='poach-later'], [data-act='guide-skip'], [data-act='summary'], [data-act='dismiss-skin'], [data-act='cat-notice']");
+      if (closer) closer.click();
+      else hideModal();
+      resumeId = null;
+      return true;
+    }
+    if (panel) {
+      panel = null;
+      tab = "floor";
+      return "redraw";
+    }
+    return false;
   }
 
   function offerActions(state, shop, offer) {
@@ -1275,18 +1315,23 @@ export function createUi(root, handlers) {
     const c = (state.candidates || []).find((x) => x.id === resumeId);
     if (!c) return "";
     const shops = state.shops.map((s) => `<button class="mini ${s.id === hireShopId ? "speed on" : ""}" data-act="hire-shop" data-id="${s.id}">${CITIES[s.cityId].name}</button>`).join("");
-    return `<h2>${c.name}</h2>
-      <p><span class="tag tier-${c.tierId}">${tierName(c.tierId)}</span> · ${c.age} лет · опыт ${c.years} г.</p>
-      <p>Специальности: ${specialtyLabel(c.specialties)}</p>
-      <p>Прошлые места: ${c.pastJobs.join(", ")}</p>
-      <p>${speedText(c)}. Ожидает ${formatMoney(Math.round((c.salary || 0) * WAGE_MUL))} в день. Найм ${formatMoney(c.hireCost)}.</p>
-      <p class="muted">${c.note}</p>
-      <div class="actions">${shops}</div>
-      <div class="actions">
-        <button class="btn primary" data-act="hire" data-id="${c.id}" ${hireBlockReason(state.shops.find((s) => s.id === hireShopId) || currentShop(state), c.role) ? "disabled" : ""}>Нанять</button>
-      ${hireBlockReason(state.shops.find((s) => s.id === hireShopId) || currentShop(state), c.role) ? `<p class="muted">${hireBlockReason(state.shops.find((s) => s.id === hireShopId) || currentShop(state), c.role)}</p>` : ""}
-        <button class="btn" data-act="close-resume">Закрыть</button>
-      </div>`;
+    const block = hireBlockReason(state.shops.find((s) => s.id === hireShopId) || currentShop(state), c.role);
+    return `<div class="resume-card">
+      <div class="resume-body">
+        <h2>${c.name}</h2>
+        <p><span class="tag tier-${c.tierId}">${tierName(c.tierId)}</span> · ${c.age} лет · опыт ${c.years} г.</p>
+        <p>Специальности: ${specialtyLabel(c.specialties)}</p>
+        <p>Прошлые места: ${c.pastJobs.join(", ")}</p>
+        <p>${speedText(c)}. Ожидает ${formatMoney(Math.round((c.salary || 0) * WAGE_MUL))} в день. Найм ${formatMoney(c.hireCost)}.</p>
+        <p class="muted">${c.note}</p>
+        <div class="actions">${shops}</div>
+        ${block ? `<p class="muted">${block}</p>` : ""}
+      </div>
+      <div class="actions resume-actions">
+        <button class="btn primary" data-act="hire" data-id="${c.id}" type="button" ${block ? "disabled" : ""}>Нанять</button>
+        <button class="btn" data-act="close-resume" type="button">Закрыть</button>
+      </div>
+    </div>`;
   }
 
   function renderNet(state) {
@@ -2102,5 +2147,5 @@ export function createUi(root, handlers) {
     localizeTree(root.querySelector("#scene-load"));
   }
 
-  return { render, handleLocal, handleScene, frame, toast, hideModal, showModal, showMenu, showExit };
+  return { render, handleLocal, handleScene, handleBack, frame, toast, hideModal, showModal, showMenu, showExit };
 }

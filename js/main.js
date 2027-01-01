@@ -1,4 +1,4 @@
-import { applyOneTimeReset, platform } from "./platform.js?v=20270101e";
+import { applyOneTimeReset, platform } from "./platform.js?v=20270101f";
 import {
   activateSubscription,
   adsSkipView,
@@ -25,11 +25,11 @@ import {
   takeEquipNotice,
   tick,
   claimHolidayGift,
-} from "./sim.js?v=20270101e";
-import { createUi } from "./ui.js?v=20270101e";
-import { applyInviteCode, captureInvite, referralView, syncReferral } from "./referral.js?v=20270101e";
-import { testPurchasesEnabled } from "./purchases.js?v=20270101e";
-import { armMusic, holdMusic, musicEnabled, setMusicEnabled, stopMusic } from "./music.js?v=20270101e";
+} from "./sim.js?v=20270101f";
+import { createUi } from "./ui.js?v=20270101f";
+import { applyInviteCode, captureInvite, referralView, syncReferral } from "./referral.js?v=20270101f";
+import { testPurchasesEnabled } from "./purchases.js?v=20270101f";
+import { armMusic, holdMusic, musicEnabled, setMusicEnabled, stopMusic } from "./music.js?v=20270101f";
 
 const root = document.getElementById("app");
 let state = null;
@@ -451,6 +451,26 @@ async function boot() {
     pauseFineOffer(state);
     save();
     platform.flushCloud(true);
+  });
+  const onBack = () => {
+    if (!ui) return false;
+    const result = ui.handleBack();
+    if (result === "redraw") {
+      ui.render(state);
+      syncGameplay();
+      return true;
+    }
+    if (result) {
+      ui.render(state);
+      syncGameplay();
+      return true;
+    }
+    return false;
+  };
+  window.krysavtoBack = onBack;
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (onBack()) event.preventDefault();
   });
 }
 

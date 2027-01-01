@@ -41,7 +41,7 @@ export function learnGoal(state) {
   const step = currentLearn(state);
   if (!step) return "";
   if (step.id === "shop" && !state.shopUnlocked) return "Рэджи: магазин откроется после первой рекламы.";
-  if (step.id === "friends" && !state.shopUnlocked) return "";
+  if (step.id === "friends" && !state.shopUnlocked) return "Рэджи: друзья откроются после первой рекламы.";
   if (step.id === "earn" && state.paused) return "Рэджи: нажмите 1× — ремонт пойдёт сам.";
   return "Рэджи: " + step.goal;
 }

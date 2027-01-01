@@ -1,4 +1,4 @@
-import { applyOneTimeReset, platform } from "./platform.js?v=20270101g";
+import { applyOneTimeReset, platform } from "./platform.js?v=20270101h";
 import {
   activateSubscription,
   adsSkipView,
@@ -25,11 +25,11 @@ import {
   takeEquipNotice,
   tick,
   claimHolidayGift,
-} from "./sim.js?v=20270101g";
-import { createUi } from "./ui.js?v=20270101g";
-import { applyInviteCode, captureInvite, referralView, syncReferral } from "./referral.js?v=20270101g";
-import { testPurchasesEnabled } from "./purchases.js?v=20270101g";
-import { armMusic, holdMusic, musicEnabled, setMusicEnabled, stopMusic } from "./music.js?v=20270101g";
+} from "./sim.js?v=20270101h";
+import { createUi } from "./ui.js?v=20270101h";
+import { applyInviteCode, captureInvite, referralView, syncReferral } from "./referral.js?v=20270101h";
+import { testPurchasesEnabled } from "./purchases.js?v=20270101h";
+import { armMusic, holdMusic, musicEnabled, setMusicEnabled, stopMusic } from "./music.js?v=20270101h";
 
 const root = document.getElementById("app");
 let state = null;
@@ -206,10 +206,13 @@ async function boot() {
   ui = createUi(root, {
     onRender: () => ui.render(state),
     onSpeed: (speed) => {
-      if (speed === 0) state.paused = true;
-      else {
+      if (speed === 0) {
+        state.paused = true;
+        pauseFineOffer(state);
+      } else {
         state.paused = false;
         state.speed = 1;
+        resumeFineOffer(state);
       }
       ui.render(state);
       syncGameplay();

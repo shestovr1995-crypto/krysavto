@@ -1,6 +1,6 @@
 /** Состояние партии и все игровые действия. Без DOM. */
 
-import { HOLIDAY_CAT_LINES, HOLIDAY_GIFT, holidayActive, holidaySeason } from "./holiday.js?v=20270101g";
+import { HOLIDAY_CAT_LINES, HOLIDAY_GIFT, holidayActive, holidaySeason } from "./holiday.js?v=20270101h";
 import {
   AD_CAMPAIGNS,
   AD_RENT_COOLDOWN_SEC,
@@ -42,16 +42,16 @@ import {
   TICK_SECONDS,
   UPGRADE_MAX,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101g";
-import { checkout, productById, SUBSCRIPTION } from "./purchases.js?v=20270101g";
-import { migrateLearn, settleDistrictTutorial } from "./learn.js?v=20270101g";
+} from "./catalog.js?v=20270101h";
+import { checkout, productById, SUBSCRIPTION } from "./purchases.js?v=20270101h";
+import { migrateLearn, settleDistrictTutorial } from "./learn.js?v=20270101h";
 import {
   SKINS,
   activeSkin,
   shopSkinBonus,
   skinById,
   skinUnlocked,
-} from "./skins.js?v=20270101g";
+} from "./skins.js?v=20270101h";
 import {
   UPGRADE_IDS,
   baysFromLevel,
@@ -67,7 +67,7 @@ import {
   upgradeCost,
   upgradeLevel,
   upgradeSeconds,
-} from "./upgrades.js?v=20270101g";
+} from "./upgrades.js?v=20270101h";
 import {
   applyDelivery,
   averageRating,
@@ -114,7 +114,7 @@ import {
   validateOrder,
   workSeconds,
   xpToNext,
-} from "./economy.js?v=20270101g";
+} from "./economy.js?v=20270101h";
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -1298,13 +1298,22 @@ export function freeBayCount(shop) {
   return Math.max(0, (shop?.bays || 0) - (shop?.jobs || []).filter((j) => j.status === "working").length);
 }
 
+function staffFemale(person) {
+  const first = String(person?.name || "").trim().split(/\s+/)[0];
+  return staffNameIsFemale(first);
+}
+
+function staffWord(person, male, female) {
+  return staffFemale(person) ? female : male;
+}
+
 export function staffStatus(shop, person, day) {
   if (!person) return "свободен";
   if ((person.trainingUntil || 0) >= day) return "на курсе";
   if (person.role === "manager") return "принимает заказы";
   if (person.resting) return "отдыхает";
   if ((shop?.jobs || []).some((j) => j.status === "working" && j.mechanicId === person.id)) return "работает";
-  return "свободен";
+  return staffWord(person, "свободен", "свободна");
 }
 
 export function hireBlockReason(shop, role = "mechanic") {
@@ -1343,7 +1352,7 @@ export function hireCandidate(state, candidateId, shopId) {
   });
   fillMarket(state);
   const hired = shop.staff[shop.staff.length - 1];
-  log(state, `${shop.name}: нанят ${candidate.name}, ${tierOf(candidate.tierId).name}`);
+  log(state, `${shop.name}: ${staffWord(candidate, "нанят", "нанята")} ${candidate.name}, ${tierOf(candidate.tierId).name}`);
   say(state, "hire");
   return { ok: true, staffId: hired.id, role: hired.role, shopId: shop.id };
 }
@@ -1379,7 +1388,7 @@ export function trainStaff(state, shopId, staffId) {
   noteCash(state, "other", -cost, `Курс: −${cost} ₽`);
   person.trainingUntil = state.day + 1;
   person.courseXp = 26 + person.level * 4;
-  log(state, `${person.name} записан на курс до завтра`);
+  log(state, `${person.name} ${staffWord(person, "записан", "записана")} на курс до завтра`);
   return { ok: true };
 }
 
@@ -1430,7 +1439,7 @@ export function assignJob(state, shopId, jobId, staffId) {
   }
   job.assignedId = staffId;
   tryStartJobs(state, shop);
-  log(state, `${person.name} назначен на ${JOBS[job.jobId].name}`);
+  log(state, `${person.name} ${staffWord(person, "назначен", "назначена")} на ${JOBS[job.jobId].name}`);
   return { ok: true };
 }
 
@@ -1596,7 +1605,7 @@ function finishTraining(state) {
         person.trainingUntil = 0;
         grantXp(state, person, person.courseXp || 28);
         person.courseXp = 0;
-        log(state, `${person.name} закончил курс`);
+        log(state, `${person.name} ${staffWord(person, "закончил", "закончила")} курс`);
       }
     }
   }
@@ -1811,8 +1820,10 @@ function leaveToRival(state, shop, person, rivalName) {
   const rival = cityRivals?.find((r) => r.name === rivalName) || cityRivals?.[0];
   if (rival) rival.ads = (rival.ads || 0) + stolen;
   const rivalTo = rivalName === "Персий" || rivalName === "Персик Жмых" ? "Персию" : rivalName;
-  log(state, `${person.name} ушёл к ${rivalTo} и унёс ${Math.round(stolen * 100)}% клиентов.`);
-  state.comment = "Мастер ушёл к конкуренту. Часть клиентов ушла следом.";
+  log(state, `${person.name} ${staffWord(person, "ушёл", "ушла")} к ${rivalTo} и ${staffWord(person, "унёс", "унесла")} ${Math.round(stolen * 100)}% клиентов.`);
+  state.comment = staffFemale(person)
+    ? "Мастер ушла к конкуренту. Часть клиентов ушла следом."
+    : "Мастер ушёл к конкуренту. Часть клиентов ушла следом.";
   if (rivalName === "Персий" || rivalName === "Персик Жмых" || rivalName === "Мурлыка-Сервис") noteCatLeave(state, person.name);
 }
 
@@ -1934,6 +1945,14 @@ export function staffMood(person, day) {
   return "злится";
 }
 
+export function staffMoodText(person, day) {
+  const mood = staffMood(person, day);
+  if (mood === "доволен") return staffWord(person, "доволен", "довольна");
+  if (mood === "спокоен") return staffWord(person, "спокоен", "спокойна");
+  if (mood === "недоволен") return staffWord(person, "недоволен", "недовольна");
+  return mood;
+}
+
 export function talkToStaff(state, shopId, staffId) {
   const { shop, person } = findStaff(state, shopId, staffId);
   if (!person) return { ok: false, reason: "Сотрудник не найден" };
@@ -1964,7 +1983,9 @@ export function talkToStaff(state, shopId, staffId) {
   } else if (staffStatus(shop, person, state.day) === "работает") {
     line = "Сейчас руки в масле. Машина на посту, не отвлекайте надолго.";
   } else if (freeBayCount(shop) <= 0) {
-    line = "Я свободен, а посты заняты. Без нового поста мне некуда встать.";
+    line = staffFemale(person)
+      ? "Я свободна, а посты заняты. Без нового поста мне некуда встать."
+      : "Я свободен, а посты заняты. Без нового поста мне некуда встать.";
   } else if ((person.loyalty || 0) >= 78) {
     line = "Мне здесь нравится. Дайте машину — сделаю аккуратно.";
   } else if (person.role === "manager") {
@@ -2294,7 +2315,7 @@ export function hireRushMaster(state, shopId, jobId, candidateId) {
   shop.staff.push(hired);
   if (job) takeOverJob(state, shop, job, hired);
   else placeRentedMaster(state, shop, hired);
-  log(state, `${shop.name}: нанят ${hired.name}, ${tierOf(hired.tierId).name}, сразу на текущий ремонт`);
+  log(state, `${shop.name}: ${staffWord(hired, "нанят", "нанята")} ${hired.name}, ${tierOf(hired.tierId).name}, сразу на текущий ремонт`);
   say(state, "hire");
   return { ok: true, staffId: hired.id };
 }
@@ -2303,7 +2324,7 @@ function takeOverJob(state, shop, job, mech) {
   if (job.status === "working") {
     const prev = shop.staff.find((s) => s.id === job.mechanicId);
     retargetJob(state, job, mech, shop);
-    if (prev && prev.id !== mech.id) log(state, `${mech.name} подключился к ремонту вместо ${prev.name}`);
+    if (prev && prev.id !== mech.id) log(state, `${mech.name} ${staffWord(mech, "подключился", "подключилась")} к ремонту вместо ${prev.name}`);
     return;
   }
   job.assignedId = mech.id;
@@ -2333,7 +2354,7 @@ function handOffJob(state, shop, job, leavingId) {
   const next = free[0];
   if (next) {
     retargetJob(state, job, next, shop);
-    log(state, `${next.name} принял работу после ухода арендованного мастера`);
+    log(state, `${next.name} ${staffWord(next, "принял", "приняла")} работу после ухода арендованного мастера`);
     return;
   }
   job.status = "queued";
@@ -2356,14 +2377,14 @@ export function releaseExpiredRentals(state, shop, now = Date.now()) {
       handOffJob(state, shop, job, person.id);
     }
     shop.staff = shop.staff.filter((s) => s.id !== person.id);
-    log(state, `${person.name}: аренда закончилась, мастер ушёл`);
+    log(state, `${person.name}: аренда закончилась, мастер ${staffWord(person, "ушёл", "ушла")}`);
   }
   for (const person of [...shop.staff]) {
     if (!person.rented || !person.rentGrace) continue;
     const busy = shop.jobs.some((j) => j.status === "working" && j.mechanicId === person.id);
     if (!busy) {
       shop.staff = shop.staff.filter((s) => s.id !== person.id);
-      log(state, `${person.name}: доделал работу и ушёл`);
+      log(state, `${person.name}: ${staffWord(person, "доделал", "доделала")} работу и ${staffWord(person, "ушёл", "ушла")}`);
     }
   }
 }

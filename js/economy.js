@@ -23,9 +23,9 @@ import {
   SUPPLIERS,
   UPGRADE_MAX,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101g";
-import { skinBonus, shopSkinBonus } from "./skins.js?v=20270101g";
-import { flowMul, incomeMul, speedBonus, storageCap, upgradeLevel } from "./upgrades.js?v=20270101g";
+} from "./catalog.js?v=20270101h";
+import { skinBonus, shopSkinBonus } from "./skins.js?v=20270101h";
+import { flowMul, incomeMul, speedBonus, storageCap, upgradeLevel } from "./upgrades.js?v=20270101h";
 
 export function clamp(n, a, b) {
   return Math.max(a, Math.min(b, n));

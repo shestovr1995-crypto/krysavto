@@ -1,6 +1,6 @@
 /** Портрет Рэджи: обрезанная морда. В сцене — узнаваемый силуэт без средневекового фона. */
 
-import { holidayActive } from "./holiday.js?v=20270101g";
+import { holidayActive } from "./holiday.js?v=20270101h";
 
 export const REGGIE_PORTRAIT = "assets/reggie.jpg";
 

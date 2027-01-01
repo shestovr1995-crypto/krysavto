@@ -4,12 +4,12 @@
  * Яндекс Игры и VK/OK: SDK площадки, облако и настоящие покупки.
  */
 
-import { SAVE_KEY } from "./catalog.js?v=20270101g";
-import { showRewardedAd as showStubAd } from "./ads.js?v=20270101g";
-import { ADS_CONFIG } from "./ads-config.js?v=20270101g";
-import { detectPlatform, idAfterSdkFailure, localeFor, platformDonations, platformHasAds, platformPayments, referralNetwork } from "./platform-id.js?v=20270101g";
-import { setLocale } from "./i18n.js?v=20270101g";
-import { setPlatformDonations, setPlatformPayments } from "./purchases.js?v=20270101g";
+import { SAVE_KEY } from "./catalog.js?v=20270101h";
+import { showRewardedAd as showStubAd } from "./ads.js?v=20270101h";
+import { ADS_CONFIG } from "./ads-config.js?v=20270101h";
+import { detectPlatform, idAfterSdkFailure, localeFor, platformDonations, platformHasAds, platformPayments, referralNetwork } from "./platform-id.js?v=20270101h";
+import { setLocale } from "./i18n.js?v=20270101h";
+import { setPlatformDonations, setPlatformPayments } from "./purchases.js?v=20270101h";
 
 const memory = new Map();
 const RESET_KEY = "rat-garage-reset-v1";

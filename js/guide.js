@@ -1,9 +1,9 @@
 /** Короткие обучения от лица Рэджи. Очередь, один раз, можно пропустить. */
 
-import { canStorePart } from "./economy.js?v=20270101g";
-import { adsUnlocked, shopAvailable } from "./sim.js?v=20270101g";
-import { featureOpen } from "./learn.js?v=20270101g";
-import { garageStage, upgradeLevel } from "./upgrades.js?v=20270101g";
+import { canStorePart } from "./economy.js?v=20270101h";
+import { adsUnlocked, shopAvailable } from "./sim.js?v=20270101h";
+import { featureOpen } from "./learn.js?v=20270101h";
+import { garageStage, upgradeLevel } from "./upgrades.js?v=20270101h";
 
 export const GUIDES = [
   {
@@ -32,21 +32,21 @@ export const GUIDES = [
     id: "oil",
     ready: (state, shop) => upgradeLevel(shop, "lift") >= 1 && canStorePart(shop.storageLevel, "oil", shop),
     steps: [
-      { text: "Подъёмник стоит. Теперь можно заказать масло и фильтры.", target: "[data-tab='buy']" },
+      { text: "Подъёмник стоит. Теперь можно заказать масло и фильтры.", target: "[data-build='store']" },
     ],
   },
   {
     id: "lift",
     ready: (state, shop) => upgradeLevel(shop, "lift") >= 1,
     steps: [
-      { text: "Подъёмник стоит. Теперь можно брать масло, фильтры, ТО, свечи, колодки и подвеску.", target: "[data-tab='counter']" },
+      { text: "Подъёмник стоит. Теперь можно брать масло, фильтры, ТО, свечи, колодки и подвеску.", target: "[data-build='lift']" },
     ],
   },
   {
     id: "diag",
     ready: (state, shop) => upgradeLevel(shop, "diag") >= 1,
     steps: [
-      { text: "Сканер на месте. Свечи, диагностика и аккумуляторы больше не чужая работа.", target: "[data-tab='counter']" },
+      { text: "Сканер на месте. Свечи, диагностика и аккумуляторы больше не чужая работа.", target: "[data-build='diag']" },
     ],
   },
   {
@@ -118,7 +118,7 @@ export const GUIDES = [
     id: "ads",
     ready: (state) => adsUnlocked(state) && shopAvailable(state),
     steps: [
-      { text: "Реклама открылась. Ролик даёт бонус, а улучшения можно чуть ускорить.", target: "[data-act='shop']" },
+      { text: "Реклама открылась. Ролик даёт бонус, а улучшения можно чуть ускорить.", target: "#cash-btn" },
     ],
   },
 ];

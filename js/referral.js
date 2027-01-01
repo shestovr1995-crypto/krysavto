@@ -1,7 +1,7 @@
 /** Клиент реферальной программы. Награду пригласившему выдаёт только после ответа сервера. */
 
-import { REFERRAL } from "./catalog.js?v=20270101g";
-import { noteCash } from "./sim.js?v=20270101g";
+import { REFERRAL } from "./catalog.js?v=20270101h";
+import { noteCash } from "./sim.js?v=20270101h";
 
 const listeners = new Set();
 const PLAYER_KEY = "rat-garage-player";

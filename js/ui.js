@@ -16,7 +16,7 @@ import {
   SEASON_NAMES,
   SUPPLIERS,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101g";
+} from "./catalog.js?v=20270101h";
 import {
   averageRating,
   canStorePart,
@@ -44,18 +44,18 @@ import {
   stockOf,
   stockTone,
   partsNeed,
-} from "./economy.js?v=20270101g";
-import { jobIcon, partIcon } from "./icons.js?v=20270101g";
-import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101g";
-import { platform } from "./platform.js?v=20270101g";
-import { localizeTree, t, tf } from "./i18n.js?v=20270101g";
-import { holidayActive } from "./holiday.js?v=20270101g";
-import { advanceLearn, currentLearn, featureOpen, learnGoal, noteLearn } from "./learn.js?v=20270101g";
-import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101g";
-import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101g";
-import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101g";
-import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101g";
-import { musicEnabled } from "./music.js?v=20270101g";
+} from "./economy.js?v=20270101h";
+import { jobIcon, partIcon } from "./icons.js?v=20270101h";
+import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101h";
+import { platform } from "./platform.js?v=20270101h";
+import { localizeTree, t, tf } from "./i18n.js?v=20270101h";
+import { holidayActive } from "./holiday.js?v=20270101h";
+import { advanceLearn, currentLearn, featureOpen, learnGoal, noteLearn } from "./learn.js?v=20270101h";
+import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101h";
+import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101h";
+import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101h";
+import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101h";
+import { musicEnabled } from "./music.js?v=20270101h";
 import {
   acceptOffer,
   adRentReady,
@@ -108,16 +108,16 @@ import {
   subscriptionView,
   snapshotDemand,
   specialtyLabel,
-  staffMood,
+  staffMoodText,
   staffStatus,
   startCampaign,
   talkToStaff,
   trainStaff,
   upgradeQuote,
   upgradeStorage,
-} from "./sim.js?v=20270101g";
-import { ratSvg } from "./art.js?v=20270101g";
-import { createScene } from "./scene.js?v=20270101g";
+} from "./sim.js?v=20270101h";
+import { ratSvg } from "./art.js?v=20270101h";
+import { createScene } from "./scene.js?v=20270101h";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -353,6 +353,7 @@ export function createUi(root, handlers) {
 
   function toast(text) {
     toastEl.hidden = false;
+    toastEl.classList.toggle("over-modal", !modal.hidden);
     toastEl.textContent = text;
     localizeTree(toastEl);
     clearTimeout(toastTimer);
@@ -764,7 +765,9 @@ export function createUi(root, handlers) {
     const warn = [lackMoney ? "не хватает денег" : "", lackSpace ? "не хватает места" : ""].filter(Boolean).join(" · ");
     box.hidden = false;
     const hint = storeLearnHint(state);
-    const html = `${hint ? `<p class="store-hint">Рэджи: ${hint}</p>` : ""}<div class="row"><b>Итого ${formatMoney(cost)}</b><button class="btn primary" data-act="order" type="button">Заказать</button></div>${warn ? `<p class="lack">${warn}</p>` : ""}`;
+    const supplier = SUPPLIERS[supplierId];
+    const deferBox = supplier?.deferDays ? `<label class="muted"><input type="checkbox" data-act="defer" ${defer ? "checked" : ""}/> Взять с отсрочкой</label>` : "";
+    const html = `${hint ? `<p class="store-hint">Рэджи: ${hint}</p>` : ""}${deferBox}<div class="row"><b>Итого ${formatMoney(cost)}</b><button class="btn primary" data-act="order" type="button">Заказать</button></div>${warn ? `<p class="lack">${warn}</p>` : ""}`;
     if (html !== checkoutHtml) {
       checkoutHtml = html;
       box.innerHTML = html;
@@ -1073,7 +1076,7 @@ export function createUi(root, handlers) {
       <div class="bar fatigue"><span style="width:${Math.round(p.fatigue || 0)}%"></span></div>
       ${jobMeter(p, place)}
       <div class="bar"><span style="width:${pct}%"></span></div>
-      <div class="muted">${staffStatus(place, p, state.day)} · ${staffMood(p, state.day)} · ${p.salary ? formatMoney(Math.round(p.salary * WAGE_MUL)) + "/день" : "без оклада"}</div>`;
+      <div class="muted">${staffStatus(place, p, state.day)} · ${staffMoodText(p, state.day)} · ${p.salary ? formatMoney(Math.round(p.salary * WAGE_MUL)) + "/день" : "без оклада"}</div>`;
   }
 
   function renderCounter(state) {
@@ -1513,6 +1516,8 @@ export function createUi(root, handlers) {
     comment.textContent = storeHint ? "Рэджи: " + storeHint : (learnGoal(state) || state.comment);
     const head = root.querySelector(".top");
     if (head) root.style.setProperty("--head", `${Math.ceil(head.getBoundingClientRect().height)}px`);
+    root.style.setProperty("--comment-h", `${Math.max(28, Math.ceil(comment.getBoundingClientRect().height || 28))}px`);
+    toastEl.classList.toggle("over-modal", !modal.hidden);
     clock.textContent = formatClock(state.minute);
     if (state.event) {
       eventBox.hidden = false;

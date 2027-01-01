@@ -1,18 +1,18 @@
 /** Изометрический автосервис: маршруты, камера, интерьер и двор. */
 
 import * as THREE from "three";
-import { DISTRICT_LOOK, JOBS } from "./catalog.js?v=20270101g";
-import { jobIcon } from "./icons.js?v=20270101g";
-import { formatDuration, freeStock, inventorySlots, partsNeed, storageOf } from "./economy.js?v=20270101g";
-import { activeSkin } from "./skins.js?v=20270101g";
-import { carKeyFor, carModel, hashSeed, loadModels, modelsReady, prop, tintCar } from "./models.js?v=20270101g";
-import { currentShop, setJobOnBay, staffMood } from "./sim.js?v=20270101g";
-import { featureOpen } from "./learn.js?v=20270101g";
-import { UPGRADE_TRACKS, garageStage, restSlots, upgradeLevel } from "./upgrades.js?v=20270101g";
-import { createFloorNav, PERSON_RADIUS } from "./nav.js?v=20270101g";
-import { DRIVE_Z, IN_LANE_Z, OUT_LANE_Z, PARK_GAP, ROAD_Z, STALL_DEPTH, parkCapacity, parkOrder, parkPad, parkSlots } from "./lot.js?v=20270101g";
-import { t } from "./i18n.js?v=20270101g";
-import { holidayActive } from "./holiday.js?v=20270101g";
+import { DISTRICT_LOOK, JOBS } from "./catalog.js?v=20270101h";
+import { jobIcon } from "./icons.js?v=20270101h";
+import { formatDuration, freeStock, inventorySlots, partsNeed, storageOf } from "./economy.js?v=20270101h";
+import { activeSkin } from "./skins.js?v=20270101h";
+import { carKeyFor, carModel, hashSeed, loadModels, modelsReady, prop, tintCar } from "./models.js?v=20270101h";
+import { currentShop, setJobOnBay, staffMood } from "./sim.js?v=20270101h";
+import { featureOpen } from "./learn.js?v=20270101h";
+import { UPGRADE_TRACKS, garageStage, restSlots, upgradeLevel } from "./upgrades.js?v=20270101h";
+import { createFloorNav, PERSON_RADIUS } from "./nav.js?v=20270101h";
+import { DRIVE_Z, IN_LANE_Z, OUT_LANE_Z, PARK_GAP, ROAD_Z, STALL_DEPTH, parkCapacity, parkOrder, parkPad, parkSlots } from "./lot.js?v=20270101h";
+import { t } from "./i18n.js?v=20270101h";
+import { holidayActive } from "./holiday.js?v=20270101h";
 
 const FURN = 2.7;
 const CHAR = 2.15;
@@ -2720,6 +2720,7 @@ export function createScene(root, onTap) {
     if (pending) sync(pending);
   }).catch((err) => {
     loadEl.textContent = t("Не удалось загрузить модели");
+    loadEl.hidden = true;
     console.error(err);
   });
 

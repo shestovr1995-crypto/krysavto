@@ -1,9 +1,9 @@
 /** Короткие обучения от лица Рэджи. Очередь, один раз, можно пропустить. */
 
-import { canStorePart } from "./economy.js?v=20270101f";
-import { adsUnlocked, shopAvailable } from "./sim.js?v=20270101f";
-import { featureOpen } from "./learn.js?v=20270101f";
-import { garageStage, upgradeLevel } from "./upgrades.js?v=20270101f";
+import { canStorePart } from "./economy.js?v=20270101g";
+import { adsUnlocked, shopAvailable } from "./sim.js?v=20270101g";
+import { featureOpen } from "./learn.js?v=20270101g";
+import { garageStage, upgradeLevel } from "./upgrades.js?v=20270101g";
 
 export const GUIDES = [
   {

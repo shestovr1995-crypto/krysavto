@@ -1051,8 +1051,17 @@ button.supplier-card.on {
   .toolbar .mini,
   .overlay-bar .mini,
   #cam-reset,
-  .mini {
+  .mini,
+  .btn,
+  .tab {
     min-height: 44px;
     min-width: 44px;
+  }
+}
+
+@media (max-height: 520px) {
+  #overlay:not([hidden]) {
+    top: calc(var(--head, 72px) + 6px);
+    bottom: calc(6px + var(--safe-b));
   }
 }

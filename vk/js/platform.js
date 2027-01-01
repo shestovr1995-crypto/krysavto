@@ -4,12 +4,12 @@
  * Яндекс Игры и VK/OK: SDK площадки, облако и настоящие покупки.
  */
 
-import { SAVE_KEY } from "./catalog.js?v=20270101f";
-import { showRewardedAd as showStubAd } from "./ads.js?v=20270101f";
-import { ADS_CONFIG } from "./ads-config.js?v=20270101f";
-import { detectPlatform, idAfterSdkFailure, localeFor, platformDonations, platformHasAds, platformPayments, referralNetwork } from "./platform-id.js?v=20270101f";
-import { setLocale } from "./i18n.js?v=20270101f";
-import { setPlatformDonations, setPlatformPayments } from "./purchases.js?v=20270101f";
+import { SAVE_KEY } from "./catalog.js?v=20270101g";
+import { showRewardedAd as showStubAd } from "./ads.js?v=20270101g";
+import { ADS_CONFIG } from "./ads-config.js?v=20270101g";
+import { detectPlatform, idAfterSdkFailure, localeFor, platformDonations, platformHasAds, platformPayments, referralNetwork } from "./platform-id.js?v=20270101g";
+import { setLocale } from "./i18n.js?v=20270101g";
+import { setPlatformDonations, setPlatformPayments } from "./purchases.js?v=20270101g";
 
 const memory = new Map();
 const RESET_KEY = "rat-garage-reset-v1";
@@ -433,14 +433,16 @@ export const platform = {
 function vkClientPresent() {
   const bridge = typeof window !== "undefined" ? window.vkBridge : null;
   if (!bridge) return false;
+  const search = typeof location !== "undefined" ? location.search : "";
+  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
+  if (params.get("vk_app_id") || params.get("vk_platform") || params.get("vk_client") || params.get("vk_ok_app_id")) return true;
   try {
-    if (bridge.isEmbedded?.() || bridge.isWebView?.()) return true;
+    // Любой iframe делает isEmbedded() истинным. Без параметров запуска VK это чужая рамка, и ждать VKWebAppInit нельзя.
+    if (bridge.isWebView?.()) return true;
   } catch {
     /* мост без проверки окружения */
   }
-  const search = typeof location !== "undefined" ? location.search : "";
-  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
-  return Boolean(params.get("vk_app_id") || params.get("vk_platform") || params.get("vk_client") || params.get("vk_ok_app_id"));
+  return false;
 }
 
 function vkSend(method, params, ms = VK_CALL_MS) {

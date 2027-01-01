@@ -1,6 +1,6 @@
 /** Состояние партии и все игровые действия. Без DOM. */
 
-import { HOLIDAY_CAT_LINES, HOLIDAY_GIFT, holidayActive, holidaySeason } from "./holiday.js?v=20270101f";
+import { HOLIDAY_CAT_LINES, HOLIDAY_GIFT, holidayActive, holidaySeason } from "./holiday.js?v=20270101g";
 import {
   AD_CAMPAIGNS,
   AD_RENT_COOLDOWN_SEC,
@@ -42,16 +42,16 @@ import {
   TICK_SECONDS,
   UPGRADE_MAX,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101f";
-import { checkout, productById, SUBSCRIPTION } from "./purchases.js?v=20270101f";
-import { migrateLearn, settleDistrictTutorial } from "./learn.js?v=20270101f";
+} from "./catalog.js?v=20270101g";
+import { checkout, productById, SUBSCRIPTION } from "./purchases.js?v=20270101g";
+import { migrateLearn, settleDistrictTutorial } from "./learn.js?v=20270101g";
 import {
   SKINS,
   activeSkin,
   shopSkinBonus,
   skinById,
   skinUnlocked,
-} from "./skins.js?v=20270101f";
+} from "./skins.js?v=20270101g";
 import {
   UPGRADE_IDS,
   baysFromLevel,
@@ -67,7 +67,7 @@ import {
   upgradeCost,
   upgradeLevel,
   upgradeSeconds,
-} from "./upgrades.js?v=20270101f";
+} from "./upgrades.js?v=20270101g";
 import {
   applyDelivery,
   averageRating,
@@ -114,7 +114,7 @@ import {
   validateOrder,
   workSeconds,
   xpToNext,
-} from "./economy.js?v=20270101f";
+} from "./economy.js?v=20270101g";
 
 export function mulberry32(seed) {
   let a = seed >>> 0;

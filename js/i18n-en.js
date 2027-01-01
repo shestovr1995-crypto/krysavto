@@ -152,6 +152,7 @@ export const EN = {
   "Ссылка появится, когда сервер выдаст код.": "The link appears when the server issues a code.",
   "Зелёное место — нажмите, чтобы построить": "Green spot — tap to build",
   "Нажмите стеллаж в гараже: там заказ шин.": "Tap the shelf in the garage: tire orders are there.",
+  "Закажите шины: стеллаж, поставщик, количество, «Заказать».": "Order tires: shelf, supplier, quantity, Order.",
   "Нет машины, на которую можно переставить": "No car to move onto",
   "Работаю. Если что нужно — скажите прямо.": "Working. If you need something — say it straight.",
   "Аренда легендарного мастера на 15 минут": "Legendary mechanic rental for 15 minutes",

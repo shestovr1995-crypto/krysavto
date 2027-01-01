@@ -4,12 +4,12 @@
  * Яндекс Игры и VK/OK: SDK площадки, облако и настоящие покупки.
  */
 
-import { SAVE_KEY } from "./catalog.js?v=20270101d";
-import { showRewardedAd as showStubAd } from "./ads.js?v=20270101d";
-import { ADS_CONFIG } from "./ads-config.js?v=20270101d";
-import { detectPlatform, idAfterSdkFailure, localeFor, platformDonations, platformHasAds, platformPayments, referralNetwork } from "./platform-id.js?v=20270101d";
-import { setLocale } from "./i18n.js?v=20270101d";
-import { setPlatformDonations, setPlatformPayments } from "./purchases.js?v=20270101d";
+import { SAVE_KEY } from "./catalog.js?v=20270101e";
+import { showRewardedAd as showStubAd } from "./ads.js?v=20270101e";
+import { ADS_CONFIG } from "./ads-config.js?v=20270101e";
+import { detectPlatform, idAfterSdkFailure, localeFor, platformDonations, platformHasAds, platformPayments, referralNetwork } from "./platform-id.js?v=20270101e";
+import { setLocale } from "./i18n.js?v=20270101e";
+import { setPlatformDonations, setPlatformPayments } from "./purchases.js?v=20270101e";
 
 const memory = new Map();
 const RESET_KEY = "rat-garage-reset-v1";
@@ -17,6 +17,7 @@ const RESET_VERSION = "20261230-reset";
 const CLOUD_GAP_MS = 20000;
 const FULLSCREEN_GAP_MS = 60000;
 const VK_CHUNK = 1800;
+const VK_CALL_MS = 4000;
 
 const adListeners = new Set();
 
@@ -85,6 +86,7 @@ export const platform = {
   referralNet: true,
   crazy: null,
   gdReady: false,
+  vkReady: false,
 
   init() {
     if (!this.initPromise) this.initPromise = this.start();
@@ -150,13 +152,18 @@ export const platform = {
   async startVk(forced) {
     try {
       if (!window.vkBridge) await loadScript("./vendor/vk-bridge.min.js");
-      await window.vkBridge.send("VKWebAppInit");
+      if (!vkClientPresent()) throw new Error("vk-offline");
+      await vkSend("VKWebAppInit", {}, 8000);
       this.cloud = true;
-      window.vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "reward" }).catch(() => {});
-      window.vkBridge.send("VKWebAppCheckNativeAds", { ad_format: "interstitial" }).catch(() => {});
+      this.vkReady = true;
+      vkSend("VKWebAppCheckNativeAds", { ad_format: "reward" }).catch(() => {});
+      vkSend("VKWebAppCheckNativeAds", { ad_format: "interstitial" }).catch(() => {});
     } catch {
-      this.id = idAfterSdkFailure(forced);
+      this.vkReady = false;
       this.cloud = false;
+      // Вне клиента VK страница остаётся обычной веб-игрой: localStorage, без окна оплаты.
+      if (!forced || forced === "vk") this.id = "web";
+      else this.id = idAfterSdkFailure(forced);
       this.applyGates();
     }
   },
@@ -296,7 +303,7 @@ export const platform = {
       if (this.id === "yandex" && this.player?.setData) {
         if (raw.length > 180000) return;
         await this.player.setData({ save: raw, savedAt: savedAtOf(raw) }, Boolean(force));
-      } else if (this.id === "vk" && window.vkBridge) {
+      } else if (this.id === "vk" && this.vkReady && window.vkBridge) {
         await writeVkSave(raw);
       } else if (this.id === "crazygames" && this.crazy?.data?.setItem) {
         if (raw.length > 900000) return;
@@ -314,7 +321,7 @@ export const platform = {
         const data = await this.player.getData(["save"]);
         return typeof data?.save === "string" ? data.save : "";
       }
-      if (this.id === "vk" && window.vkBridge) return await readVkSave();
+      if (this.id === "vk" && this.vkReady && window.vkBridge) return await readVkSave();
       if (this.id === "crazygames" && this.crazy?.data?.getItem) {
         const raw = this.crazy.data.getItem(SAVE_KEY);
         return typeof raw === "string" ? raw : "";
@@ -410,12 +417,12 @@ export const platform = {
   },
 
   async inviteFriends(code) {
-    if (this.id !== "vk" || !window.vkBridge) return { ok: false, fallback: true };
+    if (this.id !== "vk" || !this.vkReady || !window.vkBridge) return { ok: false, fallback: true };
     try {
-      const data = await window.vkBridge.send("VKWebAppShowInviteBox", {
+      const data = await vkSend("VKWebAppShowInviteBox", {
         requestKey: String(code || "invite").slice(0, 32),
         message: "Заходи в Крысавто",
-      });
+      }, 120000);
       return { ok: Boolean(data?.success) };
     } catch {
       return { ok: false, reason: "Приглашение не отправлено" };
@@ -423,32 +430,53 @@ export const platform = {
   },
 };
 
-async function writeVkSave(raw) {
+function vkClientPresent() {
+  const bridge = typeof window !== "undefined" ? window.vkBridge : null;
+  if (!bridge) return false;
+  try {
+    if (bridge.isEmbedded?.() || bridge.isWebView?.()) return true;
+  } catch {
+    /* мост без проверки окружения */
+  }
+  const search = typeof location !== "undefined" ? location.search : "";
+  const params = new URLSearchParams(search.startsWith("?") ? search.slice(1) : search);
+  return Boolean(params.get("vk_app_id") || params.get("vk_platform") || params.get("vk_client") || params.get("vk_ok_app_id"));
+}
+
+function vkSend(method, params, ms = VK_CALL_MS) {
   const bridge = window.vkBridge;
+  if (!bridge?.send) return Promise.reject(new Error("vk-bridge"));
+  let timer = 0;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("vk-timeout")), ms);
+  });
+  return Promise.race([bridge.send(method, params), timeout]).finally(() => clearTimeout(timer));
+}
+
+async function writeVkSave(raw) {
   const chunks = [];
   for (let i = 0; i < raw.length; i += VK_CHUNK) chunks.push(raw.slice(i, i + VK_CHUNK));
-  const prev = await bridge.send("VKWebAppStorageGet", { keys: ["rat_save_meta"] }).catch(() => null);
+  const prev = await vkSend("VKWebAppStorageGet", { keys: ["rat_save_meta"] }).catch(() => null);
   const prevMeta = parseMeta(prev);
-  await bridge.send("VKWebAppStorageSet", {
+  await vkSend("VKWebAppStorageSet", {
     key: "rat_save_meta",
     value: JSON.stringify({ n: chunks.length, len: raw.length, savedAt: savedAtOf(raw) }),
   });
   for (let i = 0; i < chunks.length; i++) {
-    await bridge.send("VKWebAppStorageSet", { key: `rat_save_${i}`, value: chunks[i] });
+    await vkSend("VKWebAppStorageSet", { key: `rat_save_${i}`, value: chunks[i] });
   }
   const oldCount = prevMeta?.n || 0;
   for (let i = chunks.length; i < oldCount; i++) {
-    await bridge.send("VKWebAppStorageSet", { key: `rat_save_${i}`, value: "" });
+    await vkSend("VKWebAppStorageSet", { key: `rat_save_${i}`, value: "" });
   }
 }
 
 async function readVkSave() {
-  const bridge = window.vkBridge;
-  const metaRaw = await bridge.send("VKWebAppStorageGet", { keys: ["rat_save_meta"] });
+  const metaRaw = await vkSend("VKWebAppStorageGet", { keys: ["rat_save_meta"] });
   const meta = parseMeta(metaRaw);
   if (!meta?.n) return "";
   const keys = Array.from({ length: meta.n }, (_, i) => `rat_save_${i}`);
-  const data = await bridge.send("VKWebAppStorageGet", { keys });
+  const data = await vkSend("VKWebAppStorageGet", { keys });
   const map = keyMap(data);
   let raw = "";
   for (const key of keys) raw += map[key] || "";
@@ -514,9 +542,9 @@ function showYandexFullscreen(ysdk) {
 
 async function showVkAd(format) {
   try {
-    const checked = await window.vkBridge.send("VKWebAppCheckNativeAds", { ad_format: format, use_waterfall: false });
+    const checked = await vkSend("VKWebAppCheckNativeAds", { ad_format: format, use_waterfall: false }, 8000);
     if (!checked?.result) return { rewarded: false, shown: false };
-    const shown = await window.vkBridge.send("VKWebAppShowNativeAds", { ad_format: format, use_waterfall: false });
+    const shown = await vkSend("VKWebAppShowNativeAds", { ad_format: format, use_waterfall: false }, 120000);
     return { rewarded: Boolean(shown?.result), shown: Boolean(shown?.result) };
   } catch {
     return { rewarded: false, shown: false };
@@ -538,7 +566,7 @@ async function buyYandex(payments, productId) {
 
 async function buyVk(productId) {
   try {
-    const data = await window.vkBridge.send("VKWebAppShowOrderBox", { type: "item", item: productId });
+    const data = await vkSend("VKWebAppShowOrderBox", { type: "item", item: productId }, 180000);
     if (!data?.success) return { ok: false, reason: "Покупка не завершена" };
     return { ok: true, productId, orderId: data.order_id || "" };
   } catch {

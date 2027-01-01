@@ -5,7 +5,7 @@ export const LEARN_STEPS = [
   { id: "earn", feature: null, goal: "Дождитесь конца ремонта и оплаты.", target: "bay" },
   { id: "cash", feature: "cash", goal: "Откройте кассу: нажмите баланс или кнопку «Касса».", target: "cash" },
   { id: "upgrade", feature: "build", goal: "Купите первое улучшение: нажмите «Стеллаж» внизу.", target: "build" },
-  { id: "store", feature: "store", goal: "Нажмите стеллаж в гараже: там заказ шин.", target: "store" },
+  { id: "store", feature: "store", goal: "Закажите шины: стеллаж, поставщик, количество, «Заказать».", target: "store" },
   { id: "jobs", feature: "jobs", goal: "Нажмите стойку в гараже: там новые работы.", target: "counter" },
   { id: "rest", feature: "rest", goal: "Постройте комнату отдыха.", target: "rest" },
   { id: "hire", feature: "hire", goal: "Откройте найм.", target: "hire" },

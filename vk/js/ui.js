@@ -16,7 +16,7 @@ import {
   SEASON_NAMES,
   SUPPLIERS,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101d";
+} from "./catalog.js?v=20270101e";
 import {
   averageRating,
   canStorePart,
@@ -44,18 +44,18 @@ import {
   stockOf,
   stockTone,
   partsNeed,
-} from "./economy.js?v=20270101d";
-import { jobIcon, partIcon } from "./icons.js?v=20270101d";
-import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101d";
-import { platform } from "./platform.js?v=20270101d";
-import { localizeTree, t, tf } from "./i18n.js?v=20270101d";
-import { holidayActive } from "./holiday.js?v=20270101d";
-import { advanceLearn, currentLearn, featureOpen, noteLearn } from "./learn.js?v=20270101d";
-import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101d";
-import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101d";
-import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101d";
-import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101d";
-import { musicEnabled } from "./music.js?v=20270101d";
+} from "./economy.js?v=20270101e";
+import { jobIcon, partIcon } from "./icons.js?v=20270101e";
+import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101e";
+import { platform } from "./platform.js?v=20270101e";
+import { localizeTree, t, tf } from "./i18n.js?v=20270101e";
+import { holidayActive } from "./holiday.js?v=20270101e";
+import { advanceLearn, currentLearn, featureOpen, learnGoal, noteLearn } from "./learn.js?v=20270101e";
+import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101e";
+import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101e";
+import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101e";
+import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101e";
+import { musicEnabled } from "./music.js?v=20270101e";
 import {
   acceptOffer,
   adRentReady,
@@ -115,9 +115,9 @@ import {
   trainStaff,
   upgradeQuote,
   upgradeStorage,
-} from "./sim.js?v=20270101d";
-import { ratSvg } from "./art.js?v=20270101d";
-import { createScene } from "./scene.js?v=20270101d";
+} from "./sim.js?v=20270101e";
+import { ratSvg } from "./art.js?v=20270101e";
+import { createScene } from "./scene.js?v=20270101e";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -168,6 +168,10 @@ export function createUi(root, handlers) {
   let cart = emptyCart();
   let supplierId = "vint";
   let defer = false;
+  let storeSupplierPicked = false;
+  let storeHtml = "";
+  let checkoutHtml = "";
+  let coachScrollKey = "";
   let toastTimer = 0;
   let resumeId = null;
   let hireShopId = null;
@@ -263,11 +267,8 @@ export function createUi(root, handlers) {
     handlers.onAction("cash");
   });
 
-  overlayBody.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-act]");
-    if (!btn) return;
-    handlers.onAction(btn.dataset.act, btn.dataset.id, btn.dataset);
-  });
+  bindAct(overlayBody);
+  bindAct(overlay, (btn) => overlayBody.contains(btn));
   root.querySelector("#fine-deal")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-act]");
     if (!btn) return;
@@ -280,11 +281,39 @@ export function createUi(root, handlers) {
     handlers.onAction(btn.dataset.act, btn.dataset.id, btn.dataset);
   });
 
-  root.querySelector("#overlay").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-act]");
-    if (!btn || !btn.isConnected || overlayBody.contains(btn)) return;
-    handlers.onAction(btn.dataset.act, btn.dataset.id, btn.dataset);
-  });
+  function bindAct(el, skip) {
+    let start = null;
+    let skipClick = false;
+    el.addEventListener("pointerdown", (e) => {
+      skipClick = false;
+      start = { x: e.clientX, y: e.clientY };
+    });
+    const fire = (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn || btn.disabled || !btn.isConnected) return;
+      if (skip?.(btn)) return;
+      handlers.onAction(btn.dataset.act, btn.dataset.id, btn.dataset);
+    };
+    el.addEventListener("pointerup", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 16) return;
+      const btn = e.target.closest("[data-act]");
+      if (!btn || btn.disabled || !btn.isConnected) return;
+      if (skip?.(btn)) return;
+      skipClick = true;
+      fire(e);
+    });
+    el.addEventListener("pointercancel", () => {
+      start = null;
+    });
+    el.addEventListener("click", (e) => {
+      if (skipClick) {
+        skipClick = false;
+        return;
+      }
+      fire(e);
+    });
+  }
 
   function tireSupplierId(state) {
     const open = Object.values(SUPPLIERS).filter((item) => supplierUnlocked(state.reputation, item.id) && item.parts.includes("tires"));
@@ -682,6 +711,7 @@ export function createUi(root, handlers) {
     if (panel !== "store") {
       box.hidden = true;
       box.innerHTML = "";
+      checkoutHtml = "";
       return;
     }
     const shop = currentShop(state);
@@ -693,7 +723,42 @@ export function createUi(root, handlers) {
     const lackSpace = slots > space;
     const warn = [lackMoney ? "не хватает денег" : "", lackSpace ? "не хватает места" : ""].filter(Boolean).join(" · ");
     box.hidden = false;
-    box.innerHTML = `<div class="row"><b>Итого ${formatMoney(cost)}</b><button class="btn primary" data-act="order" type="button">Заказать</button></div>${warn ? `<p class="lack">${warn}</p>` : ""}`;
+    const hint = storeLearnHint(state);
+    const html = `${hint ? `<p class="store-hint">Рэджи: ${hint}</p>` : ""}<div class="row"><b>Итого ${formatMoney(cost)}</b><button class="btn primary" data-act="order" type="button">Заказать</button></div>${warn ? `<p class="lack">${warn}</p>` : ""}`;
+    if (html !== checkoutHtml) {
+      checkoutHtml = html;
+      box.innerHTML = html;
+    }
+  }
+
+  function openPartsOf(state) {
+    const shop = currentShop(state);
+    return PART_IDS.filter((id) => canStorePart(shop.storageLevel, id, shop));
+  }
+
+  function carrierForPart(state, partId) {
+    return Object.values(SUPPLIERS).find((item) => supplierUnlocked(state.reputation, item.id) && item.parts.includes(partId)) || null;
+  }
+
+  function supplierCarriesOpenPart(state, id = supplierId) {
+    const supplier = SUPPLIERS[id];
+    if (!supplier) return false;
+    return openPartsOf(state).some((partId) => supplier.parts.includes(partId));
+  }
+
+  function storeLearnHint(state) {
+    if (currentLearn(state)?.id !== "store") return "";
+    if (panel !== "store") return "Нажмите стеллаж в гараже: откроется склад.";
+    if (!storeSupplierPicked) return "Нажмите поставщика «Надёжный винт»: он возит шины. «Капля» шины не возит.";
+    if (!supplierCarriesOpenPart(state)) {
+      const carrier = carrierForPart(state, openPartsOf(state)[0]);
+      return carrier
+        ? tf("{name} не возит открытые детали, поэтому количество не ставится. Нажмите «{other}».", { name: SUPPLIERS[supplierId]?.name || "Этот поставщик", other: carrier.name })
+        : "Этот поставщик не возит открытые детали.";
+    }
+    const picked = openPartsOf(state).some((id) => (cart[id] || 0) > 0);
+    if (!picked) return "Нажмите «+» у нужной детали и поставьте количество.";
+    return "Количество стоит. Нажмите «Заказать» внизу.";
   }
 
   function fineBonusText(bonus) {
@@ -756,30 +821,37 @@ export function createUi(root, handlers) {
       const open = supplierUnlocked(state.reputation, item.id);
       const on = item.id === supplierId;
       const lacks = openParts.filter((id) => !item.parts.includes(id)).map((id) => PARTS[id].name);
+      const carriesOpen = openParts.some((id) => item.parts.includes(id));
       return `<button class="card supplier-card ${on ? "on" : ""}" data-act="supplier" data-id="${item.id}" type="button" ${open ? "" : "disabled"} aria-pressed="${on ? "true" : "false"}">
         <span class="supplier-head"><b>${on ? "✓ " : ""}${t(item.name)}</b>${on ? `<em>${t("Выбран")}</em>` : ""}</span>
         <div class="muted">${open ? t(item.blurb) : t("Откроется с ростом репутации")}</div>
         <div class="supplier-terms">${tf("Цена: {price} · доставка {days} · минимум {n} шт. · надёжность {rel}%", { price: supplierPriceText(item), days: dayWord(item.days), n: item.minOrder, rel: Math.round(item.reliability * 100) })}</div>
-        ${open && lacks.length ? `<div class="muted">Не возит: ${lacks.join(", ")}</div>` : ""}
+        ${open && !carriesOpen ? `<div class="lack">Не возит открытые сейчас детали. Количество у них поставить нельзя.</div>` : ""}
+        ${open && carriesOpen && lacks.length ? `<div class="muted">Не возит: ${lacks.join(", ")}</div>` : ""}
       </button>`;
     }).join("");
     const rows = PART_IDS.map((id) => {
       const open = canStorePart(shop.storageLevel, id, shop);
-      const qty = shop.inventory[id] || 0;
       if (!open) {
         return `<div class="row part-row" id="part-${id}" style="margin:8px 0"><span>${PARTS[id].name}<div class="muted">${partOpenReason(shop, id) || "Пока закрыто"}</div></span><b>закрыто</b></div>`;
       }
       const price = supplier.parts.includes(id) ? partPrice(id, supplierId, state.shops.length, state.event) : null;
       const picked = cart[id] || 0;
-      return `<div class="row part-row ${focusPart === id ? "part-focus" : ""}" id="part-${id}" style="margin:8px 0">
-        <div>${PARTS[id].name} <span class="muted">${PARTS[id].unit}</span><div class="muted">на складе ${qty}, свободно ${freeStock(shop, id)}${(shop.fine?.[id] || 0) ? `, хороших ${shop.fine[id]}` : ""}${price == null ? " · этот поставщик не возит" : " · " + formatMoney(price)}</div></div>
-        <div class="qty">
-          <button class="mini" data-act="cart-dec" data-id="${id}" ${price == null ? "disabled" : ""}>−</button>
+      const carrier = price == null ? carrierForPart(state, id) : null;
+      const qtyHtml = price == null
+        ? (carrier
+          ? `<button class="btn primary" data-act="supplier" data-id="${carrier.id}" type="button">${t("Выбрать поставщика для этой детали")}</button>`
+          : `<b>нет поставщика</b>`)
+        : `<div class="qty">
+          <button class="mini qty-btn" data-act="cart-dec" data-id="${id}" type="button">−</button>
           <b>${picked}</b>
-          <button class="mini" data-act="cart-inc" data-id="${id}" ${price == null ? "disabled" : ""}>+</button>
-          <button class="mini" data-act="cart-add" data-id="${id}" data-count="5" ${price == null ? "disabled" : ""}>×5</button>
-          <button class="mini" data-act="cart-add" data-id="${id}" data-count="10" ${price == null ? "disabled" : ""}>×10</button>
-        </div>
+          <button class="mini qty-btn" data-act="cart-inc" data-id="${id}" type="button">+</button>
+          <button class="mini qty-btn" data-act="cart-add" data-id="${id}" data-count="5" type="button">×5</button>
+          <button class="mini qty-btn" data-act="cart-add" data-id="${id}" data-count="10" type="button">×10</button>
+        </div>`;
+      return `<div class="row part-row ${focusPart === id ? "part-focus" : ""}" id="part-${id}" style="margin:8px 0">
+        <div>${PARTS[id].name} <span class="muted">${PARTS[id].unit}</span><div class="muted">на складе ${shop.inventory[id] || 0}, свободно ${freeStock(shop, id)}${(shop.fine?.[id] || 0) ? `, хороших ${shop.fine[id]}` : ""}${price == null ? " · этот поставщик не возит" : " · " + formatMoney(price)}</div></div>
+        ${qtyHtml}
       </div>`;
     }).join("");
     const slots = orderSlots(cart);
@@ -787,7 +859,12 @@ export function createUi(root, handlers) {
     const space = freeSlots(shop, state.deliveries);
     const dels = state.deliveries.filter((d) => d.shopId === shop.id);
     const deliveryText = (delivery) => deliveryCard(state, delivery);
+    const learnHint = storeLearnHint(state);
+    const deadEnd = !supplierCarriesOpenPart(state);
+    const rescue = deadEnd ? carrierForPart(state, openParts[0]) : null;
     return `${shopSwitch(state)}${fineOfferCard(state)}
+      ${learnHint ? `<p class="store-hint">Рэджи: ${learnHint}</p>` : ""}
+      ${deadEnd && rescue ? `<p class="lack">${tf("{name} не возит детали, которые уже можно хранить. Нажмите «{other}», затем «+».", { name: supplier.name, other: rescue.name })}</p><button class="btn primary" data-act="supplier" data-id="${rescue.id}" type="button">${t("Выбрать поставщика")}</button>` : ""}
       <section class="card span-2">
         <div class="row"><h2>Склад ${shop.storageLevel} ур.</h2><span>${used}/${cap} мест</span></div>
         <div class="bar ${used / cap > 0.9 ? "warn" : ""}"><span style="width:${Math.min(100, (used / cap) * 100)}%"></span></div>
@@ -828,9 +905,9 @@ export function createUi(root, handlers) {
       return `<div class="row" style="margin:8px 0">
         <div>${PARTS[id].name}<div class="muted">${locked ? (partOpenReason(shop, id) || "Пока закрыто") : formatMoney(price)}</div></div>
         <div class="qty">
-          <button class="mini" data-act="cart-dec" data-id="${id}" ${locked ? "disabled" : ""}>−</button>
+          <button class="mini qty-btn" data-act="cart-dec" data-id="${id}" type="button" ${locked ? "disabled" : ""}>−</button>
           <b>${cart[id] || 0}</b>
-          <button class="mini" data-act="cart-inc" data-id="${id}" ${locked ? "disabled" : ""}>+</button>
+          <button class="mini qty-btn" data-act="cart-inc" data-id="${id}" type="button" ${locked ? "disabled" : ""}>+</button>
         </div>
       </div>`;
     }).join("");
@@ -1278,7 +1355,20 @@ export function createUi(root, handlers) {
       if (sceneSpotReady()) return null;
       return root.querySelector("[data-build='store']") || root.querySelector("[data-build]");
     }
-    if (step.target === "store" || step.target === "counter") return null;
+    if (step.id === "store") {
+      if (panel !== "store") return null;
+      if (!storeSupplierPicked || !supplierCarriesOpenPart(state)) {
+        const carrier = carrierForPart(state, openPartsOf(state)[0]) || SUPPLIERS.vint;
+        return root.querySelector(`[data-act='supplier'][data-id='${carrier.id}']`);
+      }
+      const picked = openPartsOf(state).some((id) => (cart[id] || 0) > 0);
+      if (!picked) {
+        const partId = openPartsOf(state).find((id) => SUPPLIERS[supplierId]?.parts.includes(id));
+        return partId ? root.querySelector(`[data-act='cart-inc'][data-id='${partId}']`) : null;
+      }
+      return root.querySelector("#store-checkout [data-act='order']");
+    }
+    if (step.target === "counter") return null;
     if (step.target === "rest") {
       if (sceneSpotReady()) return null;
       return root.querySelector("[data-build='rest']");
@@ -1304,6 +1394,11 @@ export function createUi(root, handlers) {
     let top = null;
     if (target && !target.hidden && target.getBoundingClientRect().width > 2) {
       target.classList.add("guide-on");
+      const scrollKey = `${step?.id || ""}:${target.dataset.act || ""}:${target.dataset.id || ""}`;
+      if (scrollKey !== coachScrollKey) {
+        coachScrollKey = scrollKey;
+        target.scrollIntoView({ block: "center", inline: "nearest" });
+      }
       const box = target.getBoundingClientRect();
       left = box.left - host.left + box.width / 2 - 10;
       top = box.top - host.top - 22;
@@ -1355,7 +1450,7 @@ export function createUi(root, handlers) {
     if (panel === "friends" && !featureOpen(state, "friends")) panel = null;
     if (panel === "cash" && !featureOpen(state, "cash")) panel = null;
     if (panel === "cash") noteLearn(state, "cash");
-    if (panel === "store") noteLearn(state, "store");
+    if (panel === "store" && currentLearn(state)?.id !== "store") noteLearn(state, "store");
     if (panel === "counter") noteLearn(state, "jobs");
     if (panel === "hire") noteLearn(state, "hire");
     if (panel === "world") noteLearn(state, "world");
@@ -1369,7 +1464,8 @@ export function createUi(root, handlers) {
       <span class="chip">${CITIES[currentShop(state).cityId].name}</span>
       <span class="chip">${SEASON_NAMES[season]}</span>
       <span class="repbar" title="${prog.next ? "до «" + prog.next.name + "»" : "высший уровень"}"><i style="width:${Math.round(prog.ratio * 100)}%"></i></span>`;
-    comment.textContent = state.comment;
+    const storeHint = storeLearnHint(state);
+    comment.textContent = storeHint ? "Рэджи: " + storeHint : (learnGoal(state) || state.comment);
     const head = root.querySelector(".top");
     if (head) root.style.setProperty("--head", `${Math.ceil(head.getBoundingClientRect().height)}px`);
     clock.textContent = formatClock(state.minute);
@@ -1404,19 +1500,27 @@ export function createUi(root, handlers) {
       overlay.hidden = false;
       overlayTitle.textContent = titles[panel] || "Меню";
       if (panel === "store") {
-        overlayBody.innerHTML = renderStore(state) + `<button class="btn primary" data-act="restock">Быстрый дозаказ для открытых работ</button>`;
+        const html = renderStore(state) + `<button class="btn primary" data-act="restock">Быстрый дозаказ для открытых работ</button>`;
+        if (html !== storeHtml) {
+          const top = overlayBody.scrollTop;
+          overlayBody.innerHTML = html;
+          overlayBody.scrollTop = top;
+          storeHtml = html;
+        }
+      } else {
+        storeHtml = "";
+        if (panel === "buy") overlayBody.innerHTML = renderBuy(state);
+        else if (panel === "hire" || panel === "rent") overlayBody.innerHTML = renderHire(state);
+        else if (panel === "demand" || panel === "map") overlayBody.innerHTML = renderDemand(state) + renderNet(state);
+        else if (panel === "counter") overlayBody.innerHTML = renderCounter(state);
+        else if (panel === "cash") overlayBody.innerHTML = renderCash(state);
+        else if (panel === "ads") overlayBody.innerHTML = renderAds(state);
+        else if (panel === "gear") overlayBody.innerHTML = renderGear(state) + renderUpgrades(state);
+        else if (panel === "world") overlayBody.innerHTML = renderWorld(state);
+        else if (panel === "shop") overlayBody.innerHTML = shopAvailable(state) ? renderShop(state) : `<p class="muted">Магазин откроется после первой рекламы.</p>`;
+        else if (panel === "friends") overlayBody.innerHTML = renderFriends(state);
+        else overlayBody.innerHTML = renderNet(state);
       }
-      else if (panel === "buy") overlayBody.innerHTML = renderBuy(state);
-      else if (panel === "hire" || panel === "rent") overlayBody.innerHTML = renderHire(state);
-      else if (panel === "demand" || panel === "map") overlayBody.innerHTML = renderDemand(state) + renderNet(state);
-      else if (panel === "counter") overlayBody.innerHTML = renderCounter(state);
-      else if (panel === "cash") overlayBody.innerHTML = renderCash(state);
-      else if (panel === "ads") overlayBody.innerHTML = renderAds(state);
-      else if (panel === "gear") overlayBody.innerHTML = renderGear(state) + renderUpgrades(state);
-      else if (panel === "world") overlayBody.innerHTML = renderWorld(state);
-      else if (panel === "shop") overlayBody.innerHTML = shopAvailable(state) ? renderShop(state) : `<p class="muted">Магазин откроется после первой рекламы.</p>`;
-      else if (panel === "friends") overlayBody.innerHTML = renderFriends(state);
-      else overlayBody.innerHTML = renderNet(state);
     }
 
     refreshStaffMeter(state);
@@ -1463,6 +1567,7 @@ export function createUi(root, handlers) {
       if (!SUPPLIERS[id] || !supplierUnlocked(state.reputation, id)) return { redraw: true };
       supplierId = id;
       cart = emptyCart();
+      storeSupplierPicked = true;
       return { redraw: true };
     }
     if (act === "cart-inc") {
@@ -1488,13 +1593,17 @@ export function createUi(root, handlers) {
         toast("Заказ ушёл поставщику");
         cart = emptyCart();
         scene.playTruck();
+        noteLearn(state, "store");
       }
       return { redraw: true, save: true };
     }
     if (act === "restock") {
       const res = quickRestock(state, currentShop(state).id);
       toast(res.ok ? "Дозаказ ушёл поставщику" : res.reason);
-      if (res.ok) scene.playTruck();
+      if (res.ok) {
+        scene.playTruck();
+        noteLearn(state, "store");
+      }
       return { redraw: true, save: true };
     }
     if (act === "close-overlay") {
@@ -1974,7 +2083,11 @@ export function createUi(root, handlers) {
       }
       panel = panels[hit];
       tab = panel;
-      if (panel === "store") focusPart = "";
+      if (panel === "store") {
+        focusPart = "";
+        storeSupplierPicked = false;
+        if (!supplierCarriesOpenPart(state)) supplierId = tireSupplierId(state);
+      }
       overlayBody.scrollTop = 0;
       return { redraw: true };
     }

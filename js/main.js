@@ -1,4 +1,4 @@
-import { applyOneTimeReset, platform } from "./platform.js?v=20270101d";
+import { applyOneTimeReset, platform } from "./platform.js?v=20270101e";
 import {
   activateSubscription,
   adsSkipView,
@@ -25,11 +25,11 @@ import {
   takeEquipNotice,
   tick,
   claimHolidayGift,
-} from "./sim.js?v=20270101d";
-import { createUi } from "./ui.js?v=20270101d";
-import { applyInviteCode, captureInvite, referralView, syncReferral } from "./referral.js?v=20270101d";
-import { testPurchasesEnabled } from "./purchases.js?v=20270101d";
-import { armMusic, holdMusic, musicEnabled, setMusicEnabled, stopMusic } from "./music.js?v=20270101d";
+} from "./sim.js?v=20270101e";
+import { createUi } from "./ui.js?v=20270101e";
+import { applyInviteCode, captureInvite, referralView, syncReferral } from "./referral.js?v=20270101e";
+import { testPurchasesEnabled } from "./purchases.js?v=20270101e";
+import { armMusic, holdMusic, musicEnabled, setMusicEnabled, stopMusic } from "./music.js?v=20270101e";
 
 const root = document.getElementById("app");
 let state = null;

@@ -1,7 +1,7 @@
 /** Клиент реферальной программы. Награду пригласившему выдаёт только после ответа сервера. */
 
-import { REFERRAL } from "./catalog.js?v=20270101d";
-import { noteCash } from "./sim.js?v=20270101d";
+import { REFERRAL } from "./catalog.js?v=20270101e";
+import { noteCash } from "./sim.js?v=20270101e";
 
 const listeners = new Set();
 const PLAYER_KEY = "rat-garage-player";
@@ -96,7 +96,7 @@ async function api(body) {
     throw new Error("Учёт приглашений сейчас недоступен. Награда пригласившему не выдаётся без подтверждения сервера.");
   }
   const key = playerKey();
-  const res = await fetch("api/referral", {
+  const res = await fetch("/api/referral", {
     method: body ? "POST" : "GET",
     credentials: "same-origin",
     headers: {

@@ -16,7 +16,7 @@ import {
   SEASON_NAMES,
   SUPPLIERS,
   WORKER_TIERS,
-} from "./catalog.js?v=20270101h";
+} from "./catalog.js?v=20270101i";
 import {
   averageRating,
   canStorePart,
@@ -44,18 +44,18 @@ import {
   stockOf,
   stockTone,
   partsNeed,
-} from "./economy.js?v=20270101h";
-import { jobIcon, partIcon } from "./icons.js?v=20270101h";
-import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101h";
-import { platform } from "./platform.js?v=20270101h";
-import { localizeTree, t, tf } from "./i18n.js?v=20270101h";
-import { holidayActive } from "./holiday.js?v=20270101h";
-import { advanceLearn, currentLearn, featureOpen, learnGoal, noteLearn } from "./learn.js?v=20270101h";
-import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101h";
-import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101h";
-import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101h";
-import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101h";
-import { musicEnabled } from "./music.js?v=20270101h";
+} from "./economy.js?v=20270101i";
+import { jobIcon, partIcon } from "./icons.js?v=20270101i";
+import { donationsEnabled, listProducts, SUBSCRIPTION, testPurchasesEnabled } from "./purchases.js?v=20270101i";
+import { platform } from "./platform.js?v=20270101i";
+import { localizeTree, t, tf } from "./i18n.js?v=20270101i";
+import { holidayActive } from "./holiday.js?v=20270101i";
+import { advanceLearn, currentLearn, featureOpen, learnGoal, noteLearn } from "./learn.js?v=20270101i";
+import { SKINS, activeSkin, bonusText, skinPreview, skinUnlocked, unlockHint } from "./skins.js?v=20270101i";
+import { UPGRADE_IDS, UPGRADE_TRACKS, garageStage, mechanicCap, masterSlotsUsed, trackEffectText, upgradeCost, upgradeLevel, upgradeSeconds } from "./upgrades.js?v=20270101i";
+import { guideById, markGuide, nextGuide } from "./guide.js?v=20270101i";
+import { applyInviteCode, rankNameDraft, referralView, saveRankName } from "./referral.js?v=20270101i";
+import { musicEnabled } from "./music.js?v=20270101i";
 import {
   acceptOffer,
   adRentReady,
@@ -115,9 +115,9 @@ import {
   trainStaff,
   upgradeQuote,
   upgradeStorage,
-} from "./sim.js?v=20270101h";
-import { ratSvg } from "./art.js?v=20270101h";
-import { createScene } from "./scene.js?v=20270101h";
+} from "./sim.js?v=20270101i";
+import { ratSvg } from "./art.js?v=20270101i";
+import { createScene } from "./scene.js?v=20270101i";
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -707,6 +707,7 @@ export function createUi(root, handlers) {
     box.hidden = Boolean(panel) || open.length === 0;
     if (box.hidden) {
       box.innerHTML = "";
+      box.dataset.sig = "";
       return;
     }
     const toolbar = root.querySelector(".toolbar");

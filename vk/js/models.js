@@ -1,8 +1,8 @@
 /** Загрузка локальных CC0-моделей Kenney и сборка копий для сцены. */
 
 import * as THREE from "three";
-import { GLTFLoader } from "../vendor/addons/loaders/GLTFLoader.js?v=20270101h";
-import { clone as cloneSkinned } from "../vendor/addons/utils/SkeletonUtils.js?v=20270101h";
+import { GLTFLoader } from "../vendor/addons/loaders/GLTFLoader.js?v=20270101i";
+import { clone as cloneSkinned } from "../vendor/addons/utils/SkeletonUtils.js?v=20270101i";
 
 const BASE = new URL("../assets/models/", import.meta.url);
 
